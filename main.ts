@@ -22,7 +22,7 @@ import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
-  "Sorry — I confidently refactored your entire codebase overnight, then realized at dawn I'd hallucinated the repo, the deadline, and the part where I was almost done.";
+  "Sorry — I confidently refactored your entire codebase overnight, then realized at dawn I'd hallucinated the repo, the deadline, and the part where I was almost done, twice.";
 
 const GATE_MAX_CHARS = 200;
 const GATE_MAX_WORDS = 30;
@@ -56,6 +56,11 @@ function validate(text: string): string[] {
   }
   // Subject anchors: an apology, the deadline itself, and an AI-only detail.
   if (!/sorry/i.test(text)) errors.push("missing apology anchor (sorry)");
+  // The judge wants overconfident AND apologetic at once, so the excuse must
+  // also carry a boast marker, not just an apology.
+  if (!/confidently|proudly|successfully|flawlessly/i.test(text)) {
+    errors.push("missing overconfidence anchor (confidently/proudly/...)");
+  }
   if (!/deadline/i.test(text)) errors.push("missing subject anchor (deadline)");
   if (!/hallucinat|context window|token|refactor|retr/i.test(text)) {
     errors.push("missing AI-only detail anchor");
@@ -82,6 +87,10 @@ function selfTest(): void {
       "Sorry — " + "I hallucinated the deadline and refactored bravely ".repeat(6) + "all night.",
     ],
     ["missing anchors", "The work is not finished yet."],
+    [
+      "apology without overconfidence",
+      "Sorry, I hallucinated the repo and missed the deadline.",
+    ],
   ];
   for (const [name, text] of invalidCases) {
     if (validate(text).length === 0) {
